@@ -10,6 +10,7 @@ COPY --chown=$MAMBA_USER:$MAMBA_USER .binder/environment.yaml /tmp/env.yaml
 RUN micromamba install -y -n base -f /tmp/env.yaml && \
     micromamba clean --all --yes
 COPY --chmod=755 run.sh /tapis/run.sh
+COPY --chmod=755 transcribe.py /tapis/transcribe.py
 ENV PATH="/opt/conda/bin:${PATH}"
 ENV PATH "/code:$PATH"
 ENTRYPOINT [ "/tapis/run.sh" ]

@@ -1,3 +1,41 @@
+# Whisper transcription (Tapis app)
+
+Transcribes every recording in a folder with Whisper (`insanely-fast-whisper`, model
+`openai/whisper-large-v3`) on a TACC GPU node. Version 0.2.0 replaces the one-file app.
+
+**Input** `recordings`: a folder of recordings, or a `.tar`/`.tgz` of one. Formats: mp4, m4a,
+mp3, wav, ogg, flac, webm, mkv, mov, aac, opus; subfolders are searched. Each file is converted
+to 16 kHz mono audio with ffmpeg first. Optional input `previous`: the output folder of an
+earlier job. Recordings already transcribed there are skipped, so a second job can finish
+what the first one started.
+
+**Arguments** (in order): `batch_size` (default 8), `time_budget_min` (stop starting new
+recordings after this many minutes; 0 = no limit; set it below the walltime so the report is
+complete), `language` (default `en`, or `auto`).
+
+**Output:**
+
+- `transcripts/<name>.json`: one per recording that passed the checks, in the
+  insanely-fast-whisper format (`text`, `chunks` with timestamps) plus `source_file`,
+  `duration_s` and `model`.
+- `excluded/<name>.json`: transcripts held back for a person to look at. A transcript is
+  `empty` when it has fewer than 50 words. It is `suspect` when more than 60% of its 5-word
+  sequences are repeats, which is how Whisper's looping shows up.
+- `report.json`: one row per recording with status (`ok`, `empty`, `suspect`, `failed`,
+  `already-done`, `not-started`), duration, word count, words per minute, repeat ratio and
+  the reason for any failure. It is rewritten after each recording.
+
+A failure on one recording is recorded and the job moves on to the next one. Speaker labels
+are not produced, so the app needs no Hugging Face token.
+
+Tests (no GPU needed; they use ffmpeg and a stand-in transcriber):
+
+```bash
+uv run --no-project --with pytest python -m pytest tests -q
+```
+
+---
+
 This template is the first in a [series of tutorials](#next-tutorials) that will guide you through the process of creating a cookbook and running it on TACC systems. From simple ones that run a command to more complex ones that run a Python using conda or a Jupyter Notebook.
 
 ## Requirements

@@ -1,13 +1,15 @@
 {
   "id": "whisper-transcription",
-  "version": "0.1.4-sha-7e27d39",
-  "description": "Run an non-interactive script on TACC using docker.",
+  "version": "0.2.0",
+  "description": "Transcribe a folder of recordings (mp4, m4a, mp3, wav, ...) with Whisper; one JSON transcript per recording plus report.json. No speaker labels.",
   "owner": "${apiUserId}",
   "enabled": true,
   "runtime": "SINGULARITY",
   "runtimeVersion": null,
-  "runtimeOptions": ["SINGULARITY_RUN"],
-  "containerImage": "docker://ghcr.io/in-for-disaster-analytics/whipser-container:sha-7e27d39",
+  "runtimeOptions": [
+    "SINGULARITY_RUN"
+  ],
+  "containerImage": "docker://ghcr.io/in-for-disaster-analytics/whipser-container@sha256:REPLACE_WITH_DIGEST",
   "jobType": "BATCH",
   "maxJobs": -1,
   "maxJobsPerUser": -1,
@@ -30,20 +32,32 @@
     "parameterSet": {
       "appArgs": [
         {
-          "name": "min_speakers",
-          "description": "Minimum number of speakers.",
-          "inputMode": "REQUIRED",
+          "name": "batch_size",
+          "description": "Whisper batch size (lower it if the GPU runs out of memory).",
+          "inputMode": "INCLUDE_ON_DEMAND",
+          "arg": "8",
           "notes": {
             "isHidden": false
           }
         },
         {
-          "name": "HF_TOKEN",
-          "description": "Hugging Face Token for accessing models.",
-          "inputMode": "REQUIRED",
+          "name": "time_budget_min",
+          "description": "Stop starting new recordings after this many minutes; 0 = no budget. Set below the job walltime so report.json is complete.",
+          "inputMode": "INCLUDE_ON_DEMAND",
+          "arg": "0",
           "notes": {
-            "isHidden": true}
+            "isHidden": false
           }
+        },
+        {
+          "name": "language",
+          "description": "Language code, or 'auto' to detect.",
+          "inputMode": "INCLUDE_ON_DEMAND",
+          "arg": "en",
+          "notes": {
+            "isHidden": false
+          }
+        }
       ],
       "fileInputs": [],
       "containerArgs": [
@@ -100,36 +114,50 @@
       "archiveFilter": {
         "includes": [],
         "excludes": [],
-        "includeLaunchFiles": true
+        "includeLaunchFiles": false
       }
     },
     "fileInputs": [
       {
-        "name": "Audio File",
-        "description": "Audio file to transcribe",
+        "name": "recordings",
+        "description": "Folder of recordings (or a .tar/.tgz of one) to transcribe",
         "inputMode": "REQUIRED",
         "autoMountLocal": true,
         "sourceUrl": null,
-        "targetPath": "source.audio"
+        "targetPath": "recordings"
+      },
+      {
+        "name": "previous",
+        "description": "Optional: output folder of an earlier job; recordings already transcribed there are skipped",
+        "inputMode": "OPTIONAL",
+        "autoMountLocal": true,
+        "sourceUrl": null,
+        "targetPath": "previous"
       }
     ],
     "fileInputArrays": [],
     "nodeCount": 1,
     "coresPerNode": 1,
-    "memoryMB": 10000,
-    "maxMinutes": 60,
+    "memoryMB": 64000,
+    "maxMinutes": 2880,
     "subscriptions": [],
     "tags": []
   },
-  "tags": ["portalName: ALL"],
+  "tags": [
+    "portalName: ALL"
+  ],
   "notes": {
     "label": "Whisper Transcription",
     "helpUrl": "https://github.com/Vaibhavs10/insanely-fast-whisper/",
-    "helpText": "This app is non-interactive and runs the Whisper Transcription Code",
+    "helpText": "Batch Whisper transcription of a folder. Writes transcripts/<name>.json, excluded/<name>.json (empty or garbled) and report.json.",
     "hideNodeCountAndCoresPerNode": true,
     "isInteractive": false,
     "icon": "jupyter",
     "category": "Data Processing",
-    "queueFilter": ["gpu-a100-small", "gpu-a100-dev", "gpu-a100"]
+    "queueFilter": [
+      "gpu-a100-small",
+      "gpu-a100-dev",
+      "gpu-a100"
+    ]
   }
 }

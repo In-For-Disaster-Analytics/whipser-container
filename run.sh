@@ -1,32 +1,21 @@
 #!/bin/bash
-set -xe
+# Tapis entry point: transcribe every recording in the "recordings" input folder.
+# App arguments (positional): batch size, time budget in minutes (0 = none), language code or "auto".
+# No access token is taken or printed: speaker labels (diarization) are not produced.
+set -euo pipefail
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
-# Set up parameters, input and output directories
-min_speakers=${1}
-HF_TOKEN=${2}
-echo "HF_TOKEN is ${HF_TOKEN}"
-output="${_tapisExecSystemOutputDir}/output.json"
 
-# Change to input directory
-cd ${_tapisExecSystemInputDir}
+batch_size="${1:-8}"
+time_budget_min="${2:-0}"
+language="${3:-en}"
 
-# Check if input file exists
-if [ ! -f "${_tapisExecSystemInputDir}/source.audio" ]; then
-    echo "Error: source.audio file not found"
-    exit 1
-fi
+in_dir="${_tapisExecSystemInputDir}/recordings"
+prev_dir="${_tapisExecSystemInputDir}/previous"
+out_dir="${_tapisExecSystemOutputDir}"
 
-# Get file extension
-file_extension=$(file -b --mime-type "${_tapisExecSystemInputDir}/source.audio" | cut -d'/' -f2)
+extra=()
+if [ -e "${prev_dir}" ]; then extra+=(--previous "${prev_dir}"); fi
 
-# If it's an MP3, convert to WAV
-if [ "$file_extension" = "mpeg" ]; then
-    echo "Converting MP3 to WAV..."
-    ffmpeg -i "${_tapisExecSystemInputDir}/source.audio" "${_tapisExecSystemInputDir}/audio.wav"
-    input_file="${_tapisExecSystemInputDir}/audio.wav"
-else
-    # For WAV and OGG, use the file directly
-    input_file="${_tapisExecSystemInputDir}/source.audio"
-fi
-
-insanely-fast-whisper --file-name "${input_file}" --diarization_model pyannote/speaker-diarization-3.1 --min-speakers "${min_speakers}" --transcript-path "${output}" --hf-token "${HF_TOKEN}" --batch-size 8
+exec python /tapis/transcribe.py --input "${in_dir}" --output "${out_dir}" \
+  --batch-size "${batch_size}" --time-budget-min "${time_budget_min}" --language "${language}" \
+  "${extra[@]}"
