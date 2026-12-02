@@ -41,7 +41,7 @@ def parse_args(argv=None):
     ap.add_argument("--time-budget-min", type=float, default=0,
                     help="stop starting new recordings after this many minutes (0 = no budget)")
     ap.add_argument("--min-words", type=int, default=50, help="fewer words than this = empty")
-    ap.add_argument("--max-repeat-ratio", type=float, default=0.6,
+    ap.add_argument("--max-repeat-ratio", type=float, default=0.3,
                     help="share of repeated 5-word sequences above which a transcript is held back")
     ap.add_argument("--ffmpeg-timeout", type=int, default=1800, help="seconds allowed per audio extraction")
     ap.add_argument("--transcriber-cmd", default=os.environ.get("TRANSCRIBER_CMD", "insanely-fast-whisper"),

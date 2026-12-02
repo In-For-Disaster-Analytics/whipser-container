@@ -19,7 +19,7 @@ complete), `language` (default `en`, or `auto`).
   insanely-fast-whisper format (`text`, `chunks` with timestamps) plus `source_file`,
   `duration_s` and `model`.
 - `excluded/<name>.json`: transcripts held back for a person to look at. A transcript is
-  `empty` when it has fewer than 50 words. It is `suspect` when more than 60% of its 5-word
+  `empty` when it has fewer than 50 words. It is `suspect` when more than 30% of its 5-word
   sequences are repeats, which is how Whisper's looping shows up.
 - `report.json`: one row per recording with status (`ok`, `empty`, `suspect`, `failed`,
   `already-done`, `not-started`), duration, word count, words per minute, repeat ratio and
