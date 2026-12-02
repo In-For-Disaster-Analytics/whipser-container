@@ -9,7 +9,7 @@
   "runtimeOptions": [
     "SINGULARITY_RUN"
   ],
-  "containerImage": "docker://ghcr.io/in-for-disaster-analytics/whipser-container@sha256:REPLACE_WITH_DIGEST",
+  "containerImage": "docker://ghcr.io/in-for-disaster-analytics/whipser-container:sha-REPLACE_WITH_COMMIT",
   "jobType": "BATCH",
   "maxJobs": -1,
   "maxJobsPerUser": -1,
@@ -59,7 +59,6 @@
           }
         }
       ],
-      "fileInputs": [],
       "containerArgs": [
         {
           "name": "Jupyter Mounts",
