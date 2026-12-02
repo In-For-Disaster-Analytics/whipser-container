@@ -1,6 +1,6 @@
 {
   "id": "whisper-transcription",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Transcribe a folder of recordings (mp4, m4a, mp3, wav, ...) with Whisper; one JSON transcript per recording plus report.json. No speaker labels.",
   "owner": "${apiUserId}",
   "enabled": true,

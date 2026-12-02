@@ -106,8 +106,9 @@ def transcribe(args, wav: Path, out_json: Path, seconds: float | None) -> str | 
     except subprocess.TimeoutExpired:
         return f"transcription took longer than {limit} s"
     if res.returncode != 0 or not out_json.exists():
-        tail = (res.stderr.strip().splitlines() or res.stdout.strip().splitlines() or ["no output"])[-1]
-        return f"transcriber exited {res.returncode}: {tail[:300]}"
+        lines = res.stderr.strip().splitlines() or res.stdout.strip().splitlines() or ["no output"]
+        print("\n".join(lines[-40:]), file=sys.stderr, flush=True)  # full context in the job log
+        return f"transcriber exited {res.returncode}: " + " | ".join(lines[-6:])[-1200:]
     return None
 
 
