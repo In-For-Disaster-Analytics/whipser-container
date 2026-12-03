@@ -32,7 +32,7 @@ ARCHIVES = (".tar", ".tar.gz", ".tgz")
 
 def parse_args(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--input", required=True, help="folder of recordings, or a .tar/.tgz of one")
+    ap.add_argument("--input", required=True, help="folder of recordings, a .tar/.tgz of one, or a single recording")
     ap.add_argument("--output", required=True)
     ap.add_argument("--previous", help="folder holding transcripts/ from an earlier job, to resume")
     ap.add_argument("--model", default="openai/whisper-large-v3")
@@ -58,6 +58,8 @@ def write_json_atomic(path: Path, data) -> None:
 
 
 def find_recordings(root: Path) -> list[Path]:
+    if root.is_file():  # a single recording is a folder of one
+        return [root] if root.suffix.lower() in MEDIA else []
     return sorted(p for p in root.rglob("*") if p.is_file() and p.suffix.lower() in MEDIA
                   and not p.name.startswith("."))
 

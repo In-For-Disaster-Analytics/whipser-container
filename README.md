@@ -3,7 +3,7 @@
 Transcribes every recording in a folder with Whisper (`insanely-fast-whisper`, model
 `openai/whisper-large-v3`) on a TACC GPU node. Version 0.2.x replaces the one-file app.
 
-**Input** `recordings`: a folder of recordings, or a `.tar`/`.tgz` of one. Formats: mp4, m4a,
+**Input** `recordings`: a folder of recordings, a `.tar`/`.tgz` of one, or a single recording. Formats: mp4, m4a,
 mp3, wav, ogg, flac, webm, mkv, mov, aac, opus; subfolders are searched. Each file is converted
 to 16 kHz mono audio with ffmpeg first. Optional input `previous`: the output folder of an
 earlier job. Recordings already transcribed there are skipped, so a second job can finish

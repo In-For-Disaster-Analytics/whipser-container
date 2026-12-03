@@ -119,7 +119,7 @@
     "fileInputs": [
       {
         "name": "recordings",
-        "description": "Folder of recordings (or a .tar/.tgz of one) to transcribe",
+        "description": "Folder of recordings, a .tar/.tgz of one, or a single recording, to transcribe",
         "inputMode": "REQUIRED",
         "autoMountLocal": true,
         "sourceUrl": null,

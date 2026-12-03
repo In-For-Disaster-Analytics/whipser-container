@@ -113,6 +113,13 @@ def test_tar_input(tmp_path):
     assert statuses(rep) == {"a.m4a": "ok"}
 
 
+def test_single_file_input(tmp_path):
+    rec = tone(tmp_path / "one.m4a", 10)
+    _, rep = run(rec, tmp_path / "out")
+    assert statuses(rep) == {"one.m4a": "ok"}
+    assert (tmp_path / "out/transcripts/one.json").exists()
+
+
 def test_no_recordings_exits_2(tmp_path):
     (tmp_path / "in").mkdir()
     code, rep = run(tmp_path / "in", tmp_path / "out")
